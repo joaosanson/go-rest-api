@@ -29,7 +29,8 @@ func main() {
 	defer db.Close()
 
 	customerStore := customers.NewStore(db)
-	customerHandler := customers.NewHandler(customerStore)
+	customerService := customers.NewService(customerStore)
+	customerHandler := customers.NewHandler(customerService)
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("POST /customers", customerHandler.CreateCustomer)

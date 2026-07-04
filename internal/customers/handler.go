@@ -6,11 +6,11 @@ import (
 )
 
 type Handler struct {
-	store *Store
+	service *Service
 }
 
-func NewHandler(store *Store) *Handler {
-	return &Handler{store: store}
+func NewHandler(service *Service) *Handler {
+	return &Handler{service: service}
 }
 
 func (h *Handler) CreateCustomer(w http.ResponseWriter, r *http.Request) {
@@ -21,9 +21,9 @@ func (h *Handler) CreateCustomer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	customer, err := h.store.Create(req)
+	customer, err := h.service.Create(req)
 	if err != nil {
-		http.Error(w, "could not create customer", http.StatusInternalServerError)
+		http.Error(w, "could not create customer: ", http.StatusInternalServerError)
 		return
 	}
 
