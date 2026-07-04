@@ -1,18 +1,22 @@
 package customers
 
-type Service struct {
-	store *Store
+type CustomerStore interface {
+		Create(req CreateCustomerRequest) (Customer, error)
 }
 
-func NewService(store *Store) *Service{
+type Service struct {
+	store CustomerStore
+}
+
+func NewService(store CustomerStore) *Service{
 	return &Service{store: store}
 }
 
 func (s *Service) Create(req CreateCustomerRequest) (*Customer, error) {
 	customer, err := s.store.Create(req)
 	if err != nil {
-		return &Customer{}, err
+		return nil, err
 	}
 
-	return &customer, err
+	return &customer, nil
 }
