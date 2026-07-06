@@ -1,3 +1,5 @@
+// Package restaurants contains the domain models and business logic
+// for restaurants management.
 package restaurants
 
 type Plan string
@@ -14,4 +16,10 @@ func (p Plan) Valid() bool {
 	default:
 		return false
 	}
+}
+
+type Restaurant struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Plan Plan   `json:"plan"`
 }

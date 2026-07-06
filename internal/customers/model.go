@@ -1,3 +1,5 @@
+// Package customers contains the domain models and business logic
+// for customers management.
 package customers
 
 type Customer struct {

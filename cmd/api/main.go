@@ -1,3 +1,4 @@
+// main package used to initialize http server
 package main
 
 import (
@@ -8,6 +9,7 @@ import (
 
 	"github.com/joaosanson/go-rest-api/database"
 	"github.com/joaosanson/go-rest-api/internal/customers"
+	"github.com/joaosanson/go-rest-api/internal/restaurants"
 	"github.com/joho/godotenv"
 )
 
@@ -22,18 +24,29 @@ func main() {
 	}
 
 	db, err := database.Connect(databaseURL)
-
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer db.Close()
+
+	defer func() {
+		if err := db.Close(); err != nil {
+			log.Printf("failed to close database: %v", err)
+		}
+	}()
 
 	customerStore := customers.NewStore(db)
 	customerService := customers.NewService(customerStore)
 	customerHandler := customers.NewHandler(customerService)
+
+	restaurantStore := restaurants.NewStore(db)
+	restaurantService := restaurants.NewService(restaurantStore)
+	restaurantHandler := restaurants.NewHandler(restaurantService)
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("POST /customers", customerHandler.CreateCustomer)
+
+	mux.HandleFunc("POST /restaurants", restaurantHandler.CreateRestaurant)
 
 	log.Println("server listening on :8080")
 	if err := http.ListenAndServe(":8080", mux); err != nil {
