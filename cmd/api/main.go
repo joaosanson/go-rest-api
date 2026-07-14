@@ -1,4 +1,4 @@
-// main package used to initialize http server
+// package used to initialize http server
 package main
 
 import (
@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 
 	"github.com/joaosanson/go-rest-api/database"
+	"github.com/joaosanson/go-rest-api/internal/chat"
 	"github.com/joaosanson/go-rest-api/internal/customers"
 	"github.com/joaosanson/go-rest-api/internal/restaurants"
 	"github.com/joho/godotenv"
@@ -34,6 +35,9 @@ func main() {
 		}
 	}()
 
+	hub := chat.NewHub()
+	chatHandler := chat.NewHandler(hub)
+
 	customerStore := customers.NewStore(db)
 	customerService := customers.NewService(customerStore)
 	customerHandler := customers.NewHandler(customerService)
@@ -42,11 +46,15 @@ func main() {
 	restaurantService := restaurants.NewService(restaurantStore)
 	restaurantHandler := restaurants.NewHandler(restaurantService)
 
+	go hub.Run()
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("POST /customers", customerHandler.CreateCustomer)
 
 	mux.HandleFunc("POST /restaurants", restaurantHandler.CreateRestaurant)
+
+	mux.HandleFunc("GET /ws", chatHandler.ServeWS)
 
 	log.Println("server listening on :8080")
 	if err := http.ListenAndServe(":8080", mux); err != nil {

@@ -1,3 +1,4 @@
+// Package database created to handle websocket
 package database
 
 import (

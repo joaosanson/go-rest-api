@@ -29,3 +29,18 @@ func (s *Store) Create(req CreateCustomerRequest) (Customer, error) {
 
 	return customer, nil
 }
+
+func (s *Store) GetAll() ([]Customer, error) {
+	query := `
+		SELECT * FROM customers
+	`
+
+	var customers []Customer
+
+	err := s.db.QueryRow(query).Scan()
+	if err != nil {
+		return customers, err
+	}
+
+	return customers, nil
+}
